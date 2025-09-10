@@ -1,1 +1,141 @@
+/* Leaflet import */
 @import "leaflet/dist/leaflet.css";
+
+/* Design tokens */
+:root {
+    --color-bg: #0b1020;
+    --color-surface: #121933;
+    --color-surface-elevated: #1b254b;
+    --color-primary: #4cc9f0;
+    --color-primary-contrast: #081225;
+    --color-text: #e6eaf2;
+    --color-text-muted: #aab3c5;
+    --color-border: #263258;
+    --color-accent: #f72585;
+
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 16px;
+
+    /* Subtle, refined shadows */
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.18);
+    --shadow-md: 0 8px 20px rgba(0, 0, 0, 0.28);
+    --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.35);
+
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 20px;
+    --space-6: 24px;
+    --space-8: 32px;
+    --space-10: 40px;
+
+    --font-sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+
+    /* Typography scale */
+    --text-xs: 12px;
+    --text-sm: 13.5px;
+    --text-md: 15px;
+    --text-lg: 17px;
+    --text-xl: 20px;
+    --text-2xl: 24px;
+    --line: 1.6;
+
+    /* Controls */
+    --control-height: 40px;
+    --control-padding-x: 12px;
+    --control-radius: var(--radius-sm);
+}
+
+/* Modern reset */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+* {
+    margin: 0;
+}
+
+html,
+body,
+#root {
+    height: 100%;
+}
+
+body {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+img,
+picture,
+video,
+canvas,
+svg {
+    display: block;
+    max-width: 100%;
+}
+
+input,
+button,
+textarea,
+select {
+    font: inherit;
+}
+
+button {
+    border: 0;
+    background: none;
+}
+
+/* Base styles */
+body {
+    font-family: var(--font-sans);
+    font-size: var(--text-md);
+    line-height: var(--line);
+    color: var(--color-text);
+    background: radial-gradient(1200px 600px at 10% -10%, #101a3b, transparent),
+        radial-gradient(1000px 600px at 100% 0%, #0e1836, transparent),
+        var(--color-bg);
+}
+
+/* Accessible focus ring */
+:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+    border-radius: 6px;
+}
+
+/* Typography */
+h1 {
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    font-size: var(--text-xl);
+    line-height: 1.3;
+}
+
+h2,
+h3,
+h4 {
+    font-weight: 600;
+    letter-spacing: 0.2px;
+    line-height: 1.35;
+}
+
+/* Utilities */
+.container {
+    width: min(1200px, 100%);
+    margin-inline: auto;
+    padding-inline: var(--space-6);
+}
+
+.card {
+    background: linear-gradient(180deg, var(--color-surface) 0%, var(--color-surface-elevated) 100%);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+}
