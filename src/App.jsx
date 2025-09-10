@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import MapComponent from "./components/MapComponent";
 import "./App.css";
+import SortSelect from "./components/SortSelect.jsx";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faMap, faTableColumns } from "@fortawesome/free-solid-svg-icons";
 
@@ -10,6 +11,7 @@ function App() {
   const [showSidebar, setShowSidebar] = useState(true);
   const [showMap, setShowMap] = useState(true);
   const [isCompact, setIsCompact] = useState(false);
+  const [mapFocus, setMapFocus] = useState(null);
 
   useEffect(() => {
     fetch(
@@ -19,6 +21,21 @@ function App() {
       .then((data) => setEarthquakes(data.features))
       .catch((err) => console.error("Error fetching data:", err));
   }, []);
+
+  // Select the latest earthquake initially (only once)
+  useEffect(() => {
+    if (!mapFocus && earthquakes.length > 0) {
+      const latest = earthquakes.reduce((acc, curr) =>
+        (acc?.properties?.time || 0) > (curr?.properties?.time || 0)
+          ? acc
+          : curr
+      );
+      if (latest) {
+        const [lon, lat] = latest.geometry.coordinates;
+        setMapFocus({ lat, lon, zoom: 6, id: latest.id });
+      }
+    }
+  }, [earthquakes, mapFocus]);
 
   // Compact mode: small screens or portrait
   useEffect(() => {
@@ -122,22 +139,43 @@ function App() {
               <h4>Earthquakes in the last 24 hours</h4>
               <div className="controls">
                 <label htmlFor="sort">Sort By</label>
-                <div className="select">
-                  <select
-                    id="sort"
-                    onChange={(e) => setSortOrder(e.target.value)}
-                    value={sortOrder}
-                  >
-                    <option value="newest">Newest First</option>
-                    <option value="oldest">Oldest First</option>
-                    <option value="largest">Largest Magnitude First</option>
-                    <option value="smallest">Smallest Magnitude First</option>
-                  </select>
-                </div>
+                <SortSelect
+                  value={sortOrder}
+                  onChange={setSortOrder}
+                  id="sort"
+                />
               </div>
               <div className="earthquake-list">
                 {sortedEarthquakes.map((eq) => (
-                  <div key={eq.id} className="earthquake-item">
+                  <div
+                    key={eq.id}
+                    className={`earthquake-item ${
+                      mapFocus?.id === eq.id ? "is-selected" : ""
+                    }`}
+                    onClick={() => {
+                      const [lon, lat] = eq.geometry.coordinates;
+                      setMapFocus({ lat, lon, zoom: 6, id: eq.id });
+                      if (isCompact) {
+                        setShowMap(true);
+                        setShowSidebar(false);
+                      }
+                    }}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        const [lon, lat] = eq.geometry.coordinates;
+                        setMapFocus({ lat, lon, zoom: 6, id: eq.id });
+                        if (isCompact) {
+                          setShowMap(true);
+                          setShowSidebar(false);
+                        }
+                      }
+                    }}
+                    aria-label={`Center map on ${eq.properties.place}`}
+                    title="Center map here"
+                    style={{ cursor: "pointer" }}
+                  >
                     <strong>{eq.properties.mag}</strong> - {eq.properties.place}
                     <br />
                     {new Date(eq.properties.time).toLocaleString()}
@@ -150,7 +188,7 @@ function App() {
 
         {showMap && (
           <div className="map-wrapper card">
-            <MapComponent earthquakes={sortedEarthquakes} />
+            <MapComponent earthquakes={sortedEarthquakes} focus={mapFocus} />
           </div>
         )}
       </div>
