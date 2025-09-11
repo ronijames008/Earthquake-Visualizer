@@ -31,7 +31,7 @@ function RecenterOnLatest({ lat, lon, zoom }) {
   return null;
 }
 
-function MapComponent({ earthquakes, focus }) {
+function MapComponent({ earthquakes, focus, onSelect }) {
   const latest = useMemo(
     () => (earthquakes && earthquakes[0]) || null,
     [earthquakes]
@@ -52,11 +52,23 @@ function MapComponent({ earthquakes, focus }) {
     <MapContainer
       center={initialCenter}
       zoom={initialZoom}
+      minZoom={2}
+      maxBounds={[
+        [-90, -180],
+        [90, 180],
+      ]}
+      maxBoundsViscosity={0.1}
+      worldCopyJump={false}
       style={{ height: "80vh", width: "100%" }}
     >
       <TileLayer
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         attribution="&copy; OpenStreetMap contributors"
+        noWrap={true}
+        bounds={[
+          [-90, -180],
+          [90, 180],
+        ]}
       />
       {focus ? (
         <RecenterOnLatest
@@ -82,6 +94,9 @@ function MapComponent({ earthquakes, focus }) {
             position={[lat, lon]}
             icon={isSelected ? earthquakeIconSelected : earthquakeIcon}
             zIndexOffset={isSelected ? 1000 : 0}
+            eventHandlers={{
+              click: () => onSelect?.({ lat, lon, zoom: 6, id: eq.id }),
+            }}
           >
             <Popup>
               <strong>Magnitude:</strong> {mag} <br />

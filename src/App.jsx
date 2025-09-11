@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import MapComponent from "./components/MapComponent";
 import "./App.css";
 import SortSelect from "./components/SortSelect.jsx";
@@ -12,6 +12,7 @@ function App() {
   const [showMap, setShowMap] = useState(true);
   const [isCompact, setIsCompact] = useState(false);
   const [mapFocus, setMapFocus] = useState(null);
+  const listRef = useRef(null);
 
   useEffect(() => {
     fetch(
@@ -106,6 +107,42 @@ function App() {
     }
   };
 
+  const handleMapSelect = (focus) => {
+    if (focus && mapFocus?.id === focus.id) {
+      setMapFocus(null);
+      return;
+    }
+    setMapFocus(focus);
+    if (isCompact) {
+      setShowMap(true);
+      setShowSidebar(false);
+    }
+  };
+
+  // Ensure selected item is scrolled to the top of the list
+  useEffect(() => {
+    if (!mapFocus) return;
+    const container = listRef.current;
+    const el = (container || document).querySelector(
+      `[data-eqid="${mapFocus.id}"]`
+    );
+    if (!el) return;
+
+    // If sidebar list is scrollable, scroll within it; otherwise scroll the window
+    const isScrollable =
+      !!container && container.scrollHeight > container.clientHeight;
+    if (isScrollable) {
+      const top = el.offsetTop - 150;
+      container.scrollTo({ top, behavior: "smooth" });
+    } else {
+      const header = document.querySelector(".app-header");
+      const headerHeight = header ? header.offsetHeight : 0;
+      const y =
+        el.getBoundingClientRect().top + window.pageYOffset - headerHeight - 12;
+      window.scrollTo({ top: y, behavior: "smooth" });
+    }
+  }, [mapFocus, sortedEarthquakes]);
+
   return (
     <div className="app-container">
       <header className="app-header">
@@ -145,13 +182,14 @@ function App() {
                   id="sort"
                 />
               </div>
-              <div className="earthquake-list">
+              <div className="earthquake-list" ref={listRef}>
                 {sortedEarthquakes.map((eq) => (
                   <div
                     key={eq.id}
                     className={`earthquake-item ${
                       mapFocus?.id === eq.id ? "is-selected" : ""
                     }`}
+                    data-eqid={eq.id}
                     onClick={() => {
                       const [lon, lat] = eq.geometry.coordinates;
                       setMapFocus({ lat, lon, zoom: 6, id: eq.id });
@@ -188,7 +226,11 @@ function App() {
 
         {showMap && (
           <div className="map-wrapper card">
-            <MapComponent earthquakes={sortedEarthquakes} focus={mapFocus} />
+            <MapComponent
+              earthquakes={sortedEarthquakes}
+              focus={mapFocus}
+              onSelect={handleMapSelect}
+            />
           </div>
         )}
       </div>
