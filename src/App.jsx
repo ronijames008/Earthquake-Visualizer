@@ -108,10 +108,10 @@ function App() {
   };
 
   const handleMapSelect = (focus) => {
-    if (focus && mapFocus?.id === focus.id) {
-      setMapFocus(null);
-      return;
-    }
+    // if (focus && mapFocus?.id === focus.id) {
+    //   // setMapFocus(null);
+    //   return;
+    // }
     setMapFocus(focus);
     if (isCompact) {
       setShowMap(true);
